@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
 import { api } from "../api";
+import FiltroGrillaBuilder from "../builders/FiltroGrillaBuilder";
 
 const TURNO_STYLE = {
   manana: { background: "#E6F1FB", color: "#0C447C" },
@@ -31,9 +32,11 @@ export default function Grilla({ user, onNav, onLogout }) {
 
   useEffect(() => {
     setLoading(true);
-    const params = new URLSearchParams();
-    if (fecha)  params.set("fecha",   fecha);
-    if (rutaId) params.set("ruta_id", rutaId);
+    const filtro = new FiltroGrillaBuilder()
+      .conFecha(fecha)
+      .conRuta(rutaId)
+      .build();
+    const params = new URLSearchParams(filtro);
     api.get(`/api/horarios?${params}`)
       .then(d => { setHorarios(d.horarios ?? []); setLoading(false); })
       .catch(() => setLoading(false));

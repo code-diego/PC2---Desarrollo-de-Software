@@ -1,10 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.patterns.ruta_prototype import RutaPrototipo
 from app.routers.auth import obtener_usuario_actual
 from app.schemas.ruta import RutaCrear
 from app.services import ruta_service
+
+
+class ClonarRutaRequest(BaseModel):
+    nuevo_codigo: str
+    nuevo_nombre: str
 
 router = APIRouter()
 
@@ -47,6 +54,19 @@ def actualizar_ruta(ruta_id: int, datos: RutaCrear, db: Session = Depends(get_db
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail=f"Ruta {ruta_id} no encontrada")
     return ruta
+
+
+@router.post("/{ruta_id}/clonar", status_code=status.HTTP_201_CREATED)
+def clonar_ruta(ruta_id: int, datos: ClonarRutaRequest, db: Session = Depends(get_db),
+                usuario: dict = Depends(obtener_usuario_actual)):
+    _solo_admin(usuario)
+    ruta = ruta_service.obtener_ruta(db, ruta_id)
+    if not ruta:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail=f"Ruta {ruta_id} no encontrada")
+    prototipo = RutaPrototipo(ruta)
+    datos_clonados = prototipo.clonar(datos.nuevo_codigo, datos.nuevo_nombre)
+    return ruta_service.crear_ruta(db, RutaCrear(**datos_clonados))
 
 
 @router.patch("/{ruta_id}/estado")
