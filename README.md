@@ -4,7 +4,8 @@
 > **Referencia:** https://github.com/ZapDos7/design-patterns-examples  
 > **Repositorio PC2:** https://github.com/code-diego/PC2---Desarrollo-de-Software  
 > **Autor:** Diego Torres Picho — 20204113B  
-> **Entregables:** Manuscrito + link GitHub
+> **Entregable:** Manuscrito -> PC2-Patrones_de_Diseo_Creacionales.pdf
+> 
 
 ---
 
